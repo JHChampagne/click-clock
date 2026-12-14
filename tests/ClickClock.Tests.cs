@@ -16,7 +16,7 @@ namespace DualClock
         public DateTime UtcNow { get; set; }
         public void Advance(double seconds) { Ticks += (long)(seconds*TimeSpan.TicksPerSecond); UtcNow = UtcNow.AddSeconds(seconds); }
     }
-    internal static class Tests
+    internal static partial class Tests
     {
         [System.Runtime.InteropServices.DllImport("user32.dll")]
         private static extern bool SetWindowPos(IntPtr window,IntPtr after,int x,int y,int width,int height,uint flags);
@@ -98,6 +98,7 @@ namespace DualClock
             HistoryFeatureTests(root);
             GoalTests(root);
             ResponsiveLayoutTests();
+            PeriodGoalTests(root);
             if (args.Contains("--layout")) LayoutTests(root);
             Console.WriteLine("ALL PASSED: " + passed);
         }
@@ -110,7 +111,7 @@ namespace DualClock
             {
                 var l=ClockLayout.Calculate(width,height);
                 var bounds=new RectangleF(0,34,width,height-34);
-                var controls=new[] {l.Clock,l.StudyLabel,l.Study,l.StudyStatus,l.RestLabel,l.Rest,l.RestStatus,l.Main,l.Reset,l.Goal,l.History,l.Footer};
+                var controls=new[] {l.Clock,l.StudyLabel,l.Study,l.StudyStatus,l.RestLabel,l.Rest,l.RestStatus,l.Main,l.Reset,l.Goal,l.History,l.Period,l.Footer};
                 contained &= controls.All(r=>r.Width>0 && r.Height>0 && bounds.Contains(r));
                 if(!controls.All(a=>controls.All(b=>a==b || !a.IntersectsWith(b))))
                 {
@@ -122,6 +123,14 @@ namespace DualClock
             Check(contained,"Responsive layout sweep keeps content in window");
             Check(separate,"Responsive layout sweep has no content overlaps");
             Check(orientation,"Responsive layout switches at width-height boundary");
+            bool symmetric=true;
+            foreach(var size in new[] {new Size(400,220),new Size(480,250),new Size(1920,1080),new Size(400,720)})
+            {
+                var l=ClockLayout.Calculate(size.Width,size.Height);
+                symmetric &= Math.Abs(l.Reset.Left+l.Period.Right-size.Width)<.01f &&
+                    Math.Abs(l.Goal.Left+l.History.Right-size.Width)<.01f && Math.Abs(l.Reset.Width-l.Period.Width)<.01f;
+            }
+            Check(symmetric,"Four secondary actions are symmetric in compact wide and portrait layouts");
             var small=ClockLayout.Calculate(480,250); var wide=ClockLayout.Calculate(1920,1080);
             Check(wide.Study.Height>small.Study.Height*3 && wide.Main.Width>small.Main.Width,
                 "Wide fullscreen scales timers and actions beyond compact window");
@@ -339,7 +348,7 @@ namespace DualClock
                 Check(form.ClientSize==new Size(size.Width*dpi/96,size.Height*dpi/96),"Requested render size reached " + size + " DPI " + dpi);
                 typeof(ClockForm).GetMethod("LayoutContents",BindingFlags.Instance|BindingFlags.NonPublic).Invoke(form,null);
                 var buttons = form.Controls.OfType<SoftButton>().ToList();
-                Check(buttons.Count==8 && !buttons.Any(b=>b.Text=="暂停" || b.Text=="继续"),
+                Check(buttons.Count==9 && !buttons.Any(b=>b.Text=="暂停" || b.Text=="继续"),
                     "No manual pause control " + size + " DPI " + dpi);
                 Check(form.Controls.Cast<Control>().All(c=>form.ClientRectangle.Contains(c.Bounds)),"Bounds " + size + " DPI " + dpi);
                 var all=form.Controls.Cast<Control>().ToList();
@@ -398,6 +407,7 @@ namespace DualClock
             }
             HistoryLayoutTests(root);
             GoalLayoutTests(root);
+            PeriodGoalLayoutTests(root);
             using (var form = new ClockForm(new StateStore(Path.Combine(root,"counter-ui"))))
             {
                 form.Show(); Application.DoEvents();

@@ -228,7 +228,7 @@ namespace DualClock
         private readonly Label brand = new Label(), studyLabel = new Label(), restLabel = new Label();
         private readonly Label studyStatus = new Label(), restStatus = new Label(), footer = new Label();
         private readonly SegmentDisplay study = new SegmentDisplay(), rest = new SegmentDisplay(), wallClock = new SegmentDisplay();
-        private readonly SoftButton main = new SoftButton(), reset = new SoftButton(), goal = new SoftButton(), history = new SoftButton();
+        private readonly SoftButton main = new SoftButton(), reset = new SoftButton(), goal = new SoftButton(), history = new SoftButton(), period = new SoftButton();
         private readonly System.Windows.Forms.Timer animation = new System.Windows.Forms.Timer();
         private readonly System.Diagnostics.Stopwatch animationTime = new System.Diagnostics.Stopwatch();
         private Bitmap backdrop;
@@ -241,6 +241,7 @@ namespace DualClock
         private DateTime messageUntil;
         private string message;
         private HistoryForm historyForm;
+        private PeriodGoalsForm periodForm;
 
         internal ClockForm(StateStore store)
         {
@@ -275,10 +276,12 @@ namespace DualClock
             wallClock.Enabled = false; // Keep the top bar draggable through the small clock.
             main.Primary = true;
             main.AccessibleName = "开始学习或切换计时";
-            reset.Text = "重置"; goal.Text = "目标"; history.Text = "历史";
-            foreach (SoftButton button in new[] { main, reset, goal, history, pin, min, full, close }) Controls.Add(button);
+            reset.Text = "重置"; goal.Text = "目标"; history.Text = "历史"; period.Text = "长期";
+            period.AccessibleName = "长期学习目标管理";
+            tips.SetToolTip(period,"按日期管理多个长期学习目标");
+            foreach (SoftButton button in new[] { main, reset, goal, history, period, pin, min, full, close }) Controls.Add(button);
             main.TabIndex = 0; reset.TabIndex = 1; goal.TabIndex = 2; history.TabIndex = 3;
-            pin.TabIndex = 4; min.TabIndex = 5; full.TabIndex = 6; close.TabIndex = 7;
+            period.TabIndex = 4; pin.TabIndex = 5; min.TabIndex = 6; full.TabIndex = 7; close.TabIndex = 8;
             SetupIcon(pin, "pin", "置顶", "保持显示在其他普通窗口上方");
             SetupIcon(min, "min", "最小化", "最小化，继续计时");
             SetupIcon(full, "full", "全屏", "全屏 / 还原 · F11");
@@ -289,6 +292,7 @@ namespace DualClock
             reset.Click += delegate { ConfirmReset(); };
             goal.Click += delegate { ShowGoal(); };
             history.Click += delegate { ShowHistory(); };
+            period.Click += delegate { ShowPeriods(); };
             pin.Click += delegate
             {
                 TopMost = !TopMost; state.Pinned = TopMost; pin.Lit = TopMost;
@@ -382,7 +386,7 @@ namespace DualClock
             Place(studyLabel,layout.StudyLabel); Place(restLabel,layout.RestLabel);
             Place(study,layout.Study); Place(rest,layout.Rest);
             Place(studyStatus,layout.StudyStatus); Place(restStatus,layout.RestStatus);
-            Place(main,layout.Main); Place(reset,layout.Reset); Place(goal,layout.Goal); Place(history,layout.History);
+            Place(main,layout.Main); Place(reset,layout.Reset); Place(goal,layout.Goal); Place(history,layout.History); Place(period,layout.Period);
             Place(footer,layout.Footer);
             float c=layout.ControlScale;
             SetFont(brand,10,FontStyle.Bold);
@@ -391,7 +395,7 @@ namespace DualClock
             SetFont(studyStatus,Math.Max(7,8*c),FontStyle.Regular);
             SetFont(restStatus,Math.Max(7,8*c),FontStyle.Regular);
             SetFont(footer,7,FontStyle.Regular);
-            foreach (SoftButton button in new[] {main,reset,goal,history,pin,min,full,close})
+            foreach (SoftButton button in new[] {main,reset,goal,history,period,pin,min,full,close})
             {
                 bool tool=button.Glyph!=null;
                 button.ScaleFactor=ScaleFactor*(tool ? 1 : c);
@@ -583,6 +587,13 @@ namespace DualClock
                     MessageBox.Show(this, "目标保存失败，已恢复原设置。请检查磁盘空间和数据目录权限。", Branding.Name);
                 }
             }
+        }
+        private void ShowPeriods()
+        {
+            engine.Tick(); Save();
+            if(periodForm!=null && !periodForm.IsDisposed) { periodForm.Activate(); return; }
+            periodForm=new PeriodGoalsForm(engine,dpi,PersistState);
+            periodForm.Icon=Icon; periodForm.Show(this);
         }
         private void PowerChanged(object sender, PowerModeChangedEventArgs e)
         {

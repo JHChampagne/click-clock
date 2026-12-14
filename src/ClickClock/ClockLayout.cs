@@ -9,7 +9,7 @@ namespace DualClock
         internal bool Portrait;
         internal float ControlScale;
         internal RectangleF Clock, StudyLabel, Study, StudyStatus, RestLabel, Rest, RestStatus;
-        internal RectangleF Main, Reset, Goal, History, Footer;
+        internal RectangleF Main, Reset, Goal, History, Period, Footer;
         internal PointF DividerStart, DividerEnd;
 
         internal static ClockLayout Calculate(float width, float height)
@@ -38,9 +38,10 @@ namespace DualClock
                 l.DividerStart = new PointF(center-105*scale, top+286*scale);
                 l.DividerEnd = new PointF(center+105*scale, top+286*scale);
                 float row = l.Main.Bottom + 12*c;
-                l.Reset = new RectangleF(center-86*c,row,48*c,32*c);
-                l.Goal = new RectangleF(center-24*c,row,48*c,32*c);
-                l.History = new RectangleF(center+38*c,row,48*c,32*c);
+                l.Reset = new RectangleF(center-117*c,row,48*c,32*c);
+                l.Goal = new RectangleF(center-55*c,row,48*c,32*c);
+                l.History = new RectangleF(center+7*c,row,48*c,32*c);
+                l.Period = new RectangleF(center+69*c,row,48*c,32*c);
             }
             else
             {
@@ -62,13 +63,15 @@ namespace DualClock
                 {
                     l.Reset=new RectangleF(20,row,44,32*c);
                     l.Goal=new RectangleF(70,row,44,32*c);
-                    l.History=new RectangleF(width-76,row,56,32*c);
+                    l.History=new RectangleF(width-114,row,44,32*c);
+                    l.Period=new RectangleF(width-64,row,44,32*c);
                 }
                 else
                 {
                     l.Goal=new RectangleF(l.Main.Left-56*c,row,44*c,32*c);
                     l.Reset=new RectangleF(l.Main.Left-106*c,row,44*c,32*c);
-                    l.History=new RectangleF(l.Main.Right+12*c,row,56*c,32*c);
+                    l.History=new RectangleF(l.Main.Right+12*c,row,44*c,32*c);
+                    l.Period=new RectangleF(l.Main.Right+62*c,row,44*c,32*c);
                 }
             }
             return l;

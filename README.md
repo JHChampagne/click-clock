@@ -28,6 +28,7 @@ GitHub 的单文件下载名为 `Click-Clock.exe`；便携包内的程序名为 
 - 设置学习目标，累计达成后循环播放柔和烟花；重置保留目标，清除或修改目标可调整庆祝状态。
 - 拖动缩放、最小化、置顶和全屏；首次启动优先定位到竖向副屏右上角。
 - 每日历史、切换次数、单条删除，以及 CSV 导出。
+- 多个长期目标：按自选日期范围汇总学习／工作时长，查看目标、进度百分比及剩余／超出时长。
 - 自动保存与备份；关闭重开后恢复累计并自动继续原侧计时，关闭期间不计时。
 - 锁屏继续；系统睡眠期间不计时，唤醒后自动继续原侧。
 
@@ -38,6 +39,8 @@ GitHub 的单文件下载名为 `Click-Clock.exe`；便携包内的程序名为 
 ![达成学习目标后的背景烟花](docs/images/goal-achieved.png)
 
 [宽屏布局截图](docs/images/wide.png) · [竖向布局截图](docs/images/portrait.png)
+
+![长期目标管理](docs/images/long-term.png)
 
 ## 数据兼容
 
@@ -80,7 +83,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\test.ps1 -IncludeL
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\package.ps1
 ```
 
-当前源码版本为 **1.3.0**，本地发布文件位于 `artifacts/release/v1.3.0/`。GitHub Actions 会在推送、拉取请求和手动触发时构建、运行核心检查并保存发布包；上方下载入口对应最近正式发布的 Release。
+当前源码版本为 **1.4.0**，本地发布文件位于 `artifacts/release/v1.4.0/`。GitHub Actions 会在推送、拉取请求和手动触发时构建、运行核心检查并保存发布包；上方下载入口对应最近正式发布的 Release。
 
 ## 项目结构
 

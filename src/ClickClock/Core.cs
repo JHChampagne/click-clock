@@ -55,6 +55,7 @@ namespace DualClock
         public int X, Y, Width, Height;
         public int WindowDpi = 96;
         public List<DayRecord> Days = new List<DayRecord>();
+        public List<PeriodGoal> PeriodGoals = new List<PeriodGoal>();
     }
 
     public sealed class ClockEngine
@@ -181,6 +182,35 @@ namespace DualClock
             return localTime.ToString("HH:mm", CultureInfo.InvariantCulture);
         }
 
+        public void SavePeriodGoal(PeriodGoal candidate, Action<AppState> persist)
+        {
+            if(!PeriodGoal.Valid(candidate)) throw new ArgumentException("Invalid period goal");
+            if(persist==null) throw new ArgumentNullException("persist");
+            Tick();
+            var saved=candidate.Copy(); saved.Name=saved.Name.Trim();
+            int index=State.PeriodGoals.FindIndex(g=>Guid.Parse(g.Id)==Guid.Parse(saved.Id));
+            var previous=index<0 ? null : State.PeriodGoals[index];
+            if(index<0) State.PeriodGoals.Add(saved); else State.PeriodGoals[index]=saved;
+            try { persist(State); }
+            catch
+            {
+                if(index<0) State.PeriodGoals.Remove(saved); else State.PeriodGoals[index]=previous;
+                throw;
+            }
+        }
+
+        public bool DeletePeriodGoal(string id, Action<AppState> persist)
+        {
+            if(persist==null) throw new ArgumentNullException("persist");
+            Tick();
+            int index=State.PeriodGoals.FindIndex(g=>g.Id==id);
+            if(index<0) return false;
+            var previous=State.PeriodGoals[index]; State.PeriodGoals.RemoveAt(index);
+            try { persist(State); }
+            catch { State.PeriodGoals.Insert(index,previous); throw; }
+            return true;
+        }
+
         public void Suspend()
         {
             Tick();
@@ -234,6 +264,9 @@ namespace DualClock
                     state.GoalTicks > ClockEngine.MaximumGoalTicks || state.GoalTicks % TimeSpan.TicksPerMinute != 0)
                     throw new InvalidDataException("Invalid state");
                 var dates = new HashSet<string>();
+                var goalIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                if(state.PeriodGoals==null || state.PeriodGoals.Any(g=>!PeriodGoal.Valid(g) ||
+                    !goalIds.Add(Guid.Parse(g.Id).ToString("N")))) throw new InvalidDataException("Invalid period goals");
                 foreach (DayRecord day in state.Days)
                 {
                     DateTime parsed;
